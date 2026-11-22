@@ -4,6 +4,7 @@ public class Game {
 
     // GAME BOARD
     private char[] board;
+    private int selectedPosition = -1;
 
     // PLAYERS
     Random random = new Random();
@@ -78,6 +79,34 @@ public class Game {
             return 'W';
         }
     }
+
+    // Returns -1 when no stone is selected.
+    public int getSelectedPosition() {
+        return selectedPosition;
+    }
+
+    // Returns true when the click selects a stone or completes an action.
+    public boolean click(int position) {
+        if (position < 0 || position >= board.length || winner != 'L') {
+            return false;
+        }
+        if (mustRemoveStone()) {
+            return removeStone(position);
+        }
+        if (isPlacementPhase()) {
+            return placeStone(position);
+        }
+        if (board[position] == currentPlayer) {
+            selectedPosition = position;
+            return true;
+        }
+        if (selectedPosition == -1 || !moveStone(selectedPosition, position)) {
+            return false;
+        }
+        selectedPosition = -1;
+        return true;
+    }
+
 
     public boolean moveStone(int from, int to) { // Moves a stone if both player have 0 stones left and no mills formed.
 

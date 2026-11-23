@@ -11,14 +11,15 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 public class SwingGraphicHandler {
     Game game;
-    public static void main(String[] args) {
+    public SwingGraphicHandler(Game game) {
+        this.game = game;
         JFrame frame = new JFrame("Java Swing - Skalieren ohne dicke Linien");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(400, 400);
         
         int[][] points = {
                     // Äußerer Ring
-                    {0,0}, {3,0}, {6,0}, {6,3}, {6,6},{3,6},{0,6},{0,3},
+                    {0,0},{3,0},{6,0},{6,3},{6,6},{3,6},{0,6},{0,3},
                             
                       
                     // Mittlerer Ring
@@ -26,7 +27,7 @@ public class SwingGraphicHandler {
                             
                       
                     // Innerer Ring
-                    {2,2}, {3,2}, {4,2},{4,3}, {4,4},{3,4}, {2,4}, {2,3}
+                    {2,2},{3,2},{4,2},{4,3},{4,4},{3,4},{2,4},{2,3}
                             
                     
                 };
@@ -70,7 +71,7 @@ public class SwingGraphicHandler {
                 
 
                 // Punkte zeichnen
-                double diameter = 0.4;
+                double diameter = 0.2;
                 double radius = diameter / 2.0;
                 for (int[] p : points) {
                     double x = p[0] - radius;
@@ -78,27 +79,27 @@ public class SwingGraphicHandler {
                     
                     g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
                 }
-                /*WIP
-                Graphics2D black_pieces = (Graphics2D) g;
-                Graphics2D white_pieces = (Graphics2D) g;
-                black_pieces.setColor(Color.BLACK);
-                white_pieces.setColor(Color.BLACK);
+                //WIP
                 for( int i = 0; i<24; i++){
-                    har piece = game.getStoneAt(i);
-                    if(piece != Null){
+                    char piece = game.getStoneAt(i);
+                    if(piece != 'L'){
                         double x = points[i][0] - radius;
                         double y = points[i][1] - radius;
 
                         if(piece == 'S'){
-                            black_pieces.fill(new Ellipse2D.Double(x, y, diameter, diameter));
+                            g2d.setColor(Color.BLUE);
+                            g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
                         }
-                        else{ white_pieces.fill(new Ellipse2D.Double(x, y, diameter, diameter));}
+                        else{ 
+                            g2d.setColor(Color.RED);
+                            g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
+                        }
                     
                         
                     }
 
                 }
-                *///WIP
+                //WIP
             }
         };
         
@@ -144,7 +145,7 @@ public class SwingGraphicHandler {
             buttons[i].addActionListener(e -> {
                 for (int j = 0; j < points.length; j++){
                     if(coord[0] == points[j][0]&& coord[1] == points[j][1] ){
-                        System.out.println(coord[0]+" pos:"+j+"::"+coord[1]);
+                        game.click(j);
                     }
                     
 

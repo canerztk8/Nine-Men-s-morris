@@ -4,6 +4,7 @@ public class Game {
 
     // GAME BOARD
     private char[] board;
+    private int selectedPosition = -1;
 
     // PLAYERS
     Random random = new Random();
@@ -79,30 +80,66 @@ public class Game {
         }
     }
 
-    public boolean moveStone(int from, int to) { // Moves a stone if both player have 0 stones left and no mills formed.
+    // Returns -1 when no stone is selected.
+    public int getSelectedPosition() {
+        return selectedPosition;
+    }
 
-        if (winner == 'W' || winner == 'S') {
+    // Returns true when the click selects a stone or completes an action.
+    public boolean click(int position) {
+        if (position < 0 || position >= board.length || winner != 'L') {
             return false;
         }
-
-        if (from < 0 || from >= 24 || to < 0 || to >= 24 || from == to || mustRemoveStone == true) {
+        if (mustRemoveStone()) {
+            return removeStone(position);
+        }
+        if (isPlacementPhase()) {
+            return placeStone(position);
+        }
+        if (board[position] == currentPlayer) {
+            selectedPosition = position;
+            return true;
+        }
+        if (selectedPosition == -1 || !moveStone(selectedPosition, position)) {
             return false;
         }
+        selectedPosition = -1;
+        return true;
+    }
 
+
+    // Returns legal destinations for the current player's stone without moving it.
+    public int[] getValidMoves(int from) {
+        int[] destinations = new int[board.length];
+        int count = 0;
+        for (int to = 0; to < board.length; to++) {
+            if (canMoveStone(from, to)) {
+                destinations[count++] = to;
+            }
+        }
+        return java.util.Arrays.copyOf(destinations, count);
+    }
+
+    private boolean canMoveStone(int from, int to) {
+        if (winner != 'L' || mustRemoveStone() || isPlacementPhase()) {
+            return false;
+        }
+        if (from < 0 || from >= board.length || to < 0 || to >= board.length) {
+            return false;
+        }
         if (board[from] != currentPlayer || board[to] != 'L') {
             return false;
         }
 
-        if (countStonesOnBoard(currentPlayer) > 3) { // If the player has more than 3 stones, he can only move to a
-                                                     // neighboring position.
+        int stoneCount = countStonesOnBoard(currentPlayer);
+        return stoneCount == 3 || (stoneCount > 3 && isNeighbor(from, to));
+    }
 
-            if (!isNeighbor(from, to)) {
-                return false;
-            }
-        }
-        if (whiteStonesToPlace > 0 || blackStonesToPlace > 0) {
+    public boolean moveStone(int from, int to) {
+        if (!canMoveStone(from, to)) {
             return false;
         }
+
 
         board[from] = 'L';
         board[to] = currentPlayer;

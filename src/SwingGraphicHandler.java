@@ -1,3 +1,4 @@
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics;
@@ -10,6 +11,7 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 public class SwingGraphicHandler {
+    
     Game game;
     public SwingGraphicHandler(Game game) {
         this.game = game;
@@ -18,19 +20,15 @@ public class SwingGraphicHandler {
         frame.setSize(400, 400);
         
         int[][] points = {
-                    // Äußerer Ring
-                    {0,0},{3,0},{6,0},{6,3},{6,6},{3,6},{0,6},{0,3},
-                            
-                      
-                    // Mittlerer Ring
-                    {1,1},{3,1},{5,1},{5,3},{5,5},{3,5},{1,5},{1,3},
-                            
-                      
-                    // Innerer Ring
-                    {2,2},{3,2},{4,2},{4,3},{4,4},{3,4},{2,4},{2,3}
-                            
-                    
-                };
+            {0,0}, {3,0}, {6,0}, // 0, 1, 2 (Äußerer Ring oben)
+            {1,1}, {3,1}, {5,1}, // 3, 4, 5 (Mittlerer Ring oben)
+            {2,2}, {3,2}, {4,2}, // 6, 7, 8 (Innerer Ring oben)
+            {0,3}, {1,3}, {2,3}, // 9, 10, 11 (Links Mitte vertikal)
+            {4,3}, {5,3}, {6,3}, // 12, 13, 14 (Rechts Mitte vertikal)
+            {2,4}, {3,4}, {4,4}, // 15, 16, 17 (Innerer Ring unten)
+            {1,5}, {3,5}, {5,5}, // 18, 19, 20 (Mittlerer Ring unten)
+            {0,6}, {3,6}, {6,6}  // 21, 22, 23 (Äußerer Ring unten)
+        };
                 
         
         int padding = 100;
@@ -80,24 +78,28 @@ public class SwingGraphicHandler {
                     g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
                 }
                 //WIP
+                int[] highlights = game.getValidMoves(game.getSelectedPosition());
                 for( int i = 0; i<24; i++){
                     char piece = game.getStoneAt(i);
-                    if(piece != 'L'){
-                        double x = points[i][0] - radius;
-                        double y = points[i][1] - radius;
-
-                        if(piece == 'S'){
-                            g2d.setColor(Color.BLUE);
-                            g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
-                        }
-                        else{ 
-                            g2d.setColor(Color.RED);
-                            g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
-                        }
+                    double x = points[i][0] - radius;
+                    double y = points[i][1] - radius;
                     
-                        
+                    if(piece == 'S'){
+                        g2d.setColor(Color.BLUE);
+                        g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
                     }
-
+                    if(piece ==  'W'){ 
+                        g2d.setColor(Color.RED);
+                        g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
+                    }
+                    
+                    for( int j = 0; j < highlights.length; j++)
+                        if (i == highlights[j] ) {
+                            g2d.setColor(Color.GREEN);
+                            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
+                            g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
+                            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f));
+                        }
                 }
                 //WIP
             }
@@ -146,6 +148,7 @@ public class SwingGraphicHandler {
                 for (int j = 0; j < points.length; j++){
                     if(coord[0] == points[j][0]&& coord[1] == points[j][1] ){
                         game.click(j);
+                        panel.repaint();
                     }
                     
 

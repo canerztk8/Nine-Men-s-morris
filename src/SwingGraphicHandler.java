@@ -9,13 +9,19 @@ import java.awt.event.ComponentEvent;
 import java.awt.geom.Ellipse2D;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+
 public class SwingGraphicHandler {
     
-    Game game;
+    private Game game;
+    private JFrame frame;
+    private boolean remove_stone = false;
+
     public SwingGraphicHandler(Game game) {
         this.game = game;
         JFrame frame = new JFrame("Java Swing - Skalieren ohne dicke Linien");
+        this.frame = frame;
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(400, 400);
         
@@ -77,8 +83,10 @@ public class SwingGraphicHandler {
                     
                     g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
                 }
-                //WIP
+                
+
                 int[] highlights = game.getValidMoves(game.getSelectedPosition());
+                char player = game.getCurrentPlayer();
                 for( int i = 0; i<24; i++){
                     char piece = game.getStoneAt(i);
                     double x = points[i][0] - radius;
@@ -93,15 +101,28 @@ public class SwingGraphicHandler {
                         g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
                     }
                     
-                    for( int j = 0; j < highlights.length; j++)
-                        if (i == highlights[j] ) {
-                            g2d.setColor(Color.GREEN);
-                            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
+                    
+                    g2d.setColor(Color.GREEN);
+                    g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
+                    if(remove_stone){ 
+                        if(game.getStoneAt(i) != 'L' && game.getStoneAt(i) != player){
                             g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
-                            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f));
                         }
-                }
-                //WIP
+                    }
+                    else if(game.isPlacementPhase()){
+                        if( game.getStoneAt(i) == 'L'){
+                            g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
+                        }
+                    }
+                    else{   
+                        for( int j = 0; j < highlights.length; j++){
+                            if (i == highlights[j] ) {
+                                g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
+                            }
+                        }
+                    }
+                    g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f));
+                }       
             }
         };
         
@@ -171,4 +192,22 @@ public class SwingGraphicHandler {
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
     }
+
+    public void win(char winner){
+        String win_message = "unentschieden";
+        if(winner == 'W'){ win_message = "Weiß hat gewonnen"; }
+        if(winner == 'S'){ win_message = "Schwarz hat gewonnen";} 
+        int result = JOptionPane.showOptionDialog(null, "Game over", win_message, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, new String[]{"Retry", "beenden"}, "Retry?");
+        if(result == 0){
+            this.frame.dispose();
+            App.new_game();
+        }
+        if (result == 1){
+            System.exit(0);
+        }
+    }
+
+    public void changeRemoveState(){
+        this.remove_stone = !this.remove_stone;
+    };
 }

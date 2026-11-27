@@ -270,6 +270,7 @@ public class Game {
 
     // Checks if there is a mill formed by a player.
     public boolean isMill(int a, int b, int c, char player) {
+        graphic.changeRemoveState();
         return board[a] == player && board[b] == player && board[c] == player;
     }
 
@@ -278,7 +279,6 @@ public class Game {
             if (mill[0] == position || mill[1] == position || mill[2] == position) {
                 if (isMill(mill[0], mill[1], mill[2], player)) {
                     //von mir eingefügt
-                    graphic.changeRemoveState();
                     return true;
                 }
             }

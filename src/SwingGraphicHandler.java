@@ -9,6 +9,7 @@ import java.awt.event.ComponentEvent;
 import java.awt.geom.Ellipse2D;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
@@ -24,6 +25,13 @@ public class SwingGraphicHandler {
         this.frame = frame;
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(400, 400);
+        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        
+        String starting_player = "";
+        if(game.getCurrentPlayer() == 'W'){ starting_player = "Weiß";}
+        else{starting_player = "Schwarz";}
+        JLabel first_player = new JLabel(starting_player);
+        first_player.setBounds(0,200,100,250);
         
         int[][] points = {
             {0,0}, {3,0}, {6,0}, // 0, 1, 2 (Äußerer Ring oben)
@@ -188,6 +196,8 @@ public class SwingGraphicHandler {
             }
         });
 
+        make_draw_button(panel);
+        panel.add(first_player);
         frame.add(panel);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
@@ -196,7 +206,7 @@ public class SwingGraphicHandler {
     public void win(char winner){
         String win_message = "unentschieden";
         if(winner == 'W'){ win_message = "Weiß hat gewonnen"; }
-        if(winner == 'S'){ win_message = "Schwarz hat gewonnen";} 
+        if(winner == 'S'){ win_message = "Schwarz hat gewonnen";}
         int result = JOptionPane.showOptionDialog(null, "Game over", win_message, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, new String[]{"Retry", "beenden"}, "Retry?");
         if(result == 0){
             this.frame.dispose();
@@ -210,4 +220,18 @@ public class SwingGraphicHandler {
     public void changeRemoveState(){
         this.remove_stone = !this.remove_stone;
     };
+
+    public void make_draw_button(JPanel panel){
+        System.out.println("hi");
+        JButton draw_button = new JButton();
+        draw_button.setText("unentschieden");
+        draw_button.addActionListener(e -> {
+            win('L');
+        });
+        draw_button.setBounds(10,10,100,50);
+        
+        panel.add(draw_button);
+        draw_button.setVisible(true);
+        draw_button.repaint();
+    }
 }

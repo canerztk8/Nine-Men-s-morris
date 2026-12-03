@@ -17,7 +17,6 @@ public class SwingGraphicHandler {
     
     private Game game;
     private JFrame frame;
-    private boolean remove_stone = false;
 
     public SwingGraphicHandler(Game game) {
         this.game = game;
@@ -112,7 +111,7 @@ public class SwingGraphicHandler {
                     
                     g2d.setColor(Color.GREEN);
                     g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
-                    if(remove_stone){ 
+                    if (game.mustRemoveStone()) {
                         if(game.getStoneAt(i) != 'L' && game.getStoneAt(i) != player){
                             g2d.fill(new Ellipse2D.Double(x, y, diameter, diameter));
                         }
@@ -216,10 +215,6 @@ public class SwingGraphicHandler {
             System.exit(0);
         }
     }
-
-    public void changeRemoveState(){
-        this.remove_stone = !this.remove_stone;
-    };
 
     public void make_draw_button(JPanel panel){
         System.out.println("hi");

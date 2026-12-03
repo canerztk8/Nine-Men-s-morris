@@ -230,8 +230,6 @@ public class Game {
 
         board[position] = 'L';
         mustRemoveStone = false;
-        //von mir eingefügt
-        graphic.changeRemoveState();
 
         if (whiteStonesToPlace == 0 && blackStonesToPlace == 0 && countStonesOnBoard(getOpponentPlayer()) < 3) {
             winner = currentPlayer;
@@ -270,7 +268,6 @@ public class Game {
 
     // Checks if there is a mill formed by a player.
     public boolean isMill(int a, int b, int c, char player) {
-        graphic.changeRemoveState();
         return board[a] == player && board[b] == player && board[c] == player;
     }
 

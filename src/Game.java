@@ -2,6 +2,9 @@ import java.util.Random; // For selecting the start player Random.
 
 public class Game {
 
+    //graphic referenz (neu von mir eingefügt)
+    SwingGraphicHandler graphic;
+
     // GAME BOARD
     private char[] board;
     private int selectedPosition = -1;
@@ -230,6 +233,10 @@ public class Game {
 
         if (whiteStonesToPlace == 0 && blackStonesToPlace == 0 && countStonesOnBoard(getOpponentPlayer()) < 3) {
             winner = currentPlayer;
+            // The server reads the winner without opening a window.
+            if (graphic != null) {
+                graphic.win(winner);
+            }
         } else {
             switchPlayer();
         }
@@ -270,6 +277,7 @@ public class Game {
         for (int[] mill : Mills) {
             if (mill[0] == position || mill[1] == position || mill[2] == position) {
                 if (isMill(mill[0], mill[1], mill[2], player)) {
+                    //von mir eingefügt
                     return true;
                 }
             }
@@ -321,6 +329,12 @@ public class Game {
             }
         }
         return false;
+    }
+
+    //neu von mir eingefügt
+
+    public void set_graphic(SwingGraphicHandler graphic){
+        this.graphic = graphic;
     }
 
 }

@@ -233,8 +233,10 @@ public class Game {
 
         if (whiteStonesToPlace == 0 && blackStonesToPlace == 0 && countStonesOnBoard(getOpponentPlayer()) < 3) {
             winner = currentPlayer;
-            //neu von mir eingefügt
-            graphic.win(winner);
+            // The server reads the winner without opening a window.
+            if (graphic != null) {
+                graphic.win(winner);
+            }
         } else {
             switchPlayer();
         }
